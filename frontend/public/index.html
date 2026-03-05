@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="סוכן קניות" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <title>סוכן קניות ויקטורי</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&family=Assistant:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --surface: #111827;
+      --surface2: #1a2234;
+      --border: #1e2d42;
+      --accent: #3b82f6;
+      --accent2: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --text3: #4b5563;
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      direction: rtl;
+    }
+
+    /* ── APP SHELL ─────────────────────────────── */
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── HEADER ────────────────────────────────── */
+    .header {
+      padding: calc(var(--safe-top) + 16px) 20px 16px;
+      background: linear-gradient(180deg, var(--bg) 60%, transparent);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .header-text p {
+      font-size: 12px;
+      color: var(--text2);
+      font-weight: 300;
+    }
+
+    /* ── MAIN CONTENT ──────────────────────────── */
+    .main {
+      flex: 1;
+      padding: 8px 16px calc(var(--safe-bottom) + 80px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ── STEPS INDICATOR ──────────────────────── */
+    .steps {
+      display: flex;
+      gap: 6px;
+      padding: 4px 0;
+    }
+
+    .step {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--border);
+      transition: background 0.4s;
+    }
+
+    .step.active { background: var(--accent); }
+    .step.done { background: var(--success); }
+
+    /* ── SECTION CARD ──────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text2);
+    }
+
+    .card-body { padding: 14px 16px; }
+
+    /* ── INPUT METHODS ─────────────────────────── */
+    .input-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .input-tab {
+      flex: 1;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text2);
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .input-tab.active {
+      border-color: var(--accent);
+      background: rgba(59,130,246,0.12);
+      color: var(--accent);
+    }
+
+    .input-tab span:first-child { font-size: 20px; }
+
+    /* ── TEXT INPUT ─────────────────────────────── */
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'Heebo', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      padding: 12px;
+      resize: none;
+      min-height: 120px;
+      direction: rtl;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--text3); }
+
+    /* ── FILE UPLOAD ────────────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--surface2);
+    }
+
+    .upload-zone:active, .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(59,130,246,0.08);
+    }
+
+    .upload-zone .icon { font-size: 32px; margin-bottom: 8px; }
+    .upload-zone p { font-size: 13px; color: var(--text2); }
+    .upload-zone small { font-size: 11px; color: var(--text3); margin-top: 4px; display: block; }
+
+    input[type="file"] { display: none; }
+
+    /* ── VOICE RECORD ───────────────────────────── */
+    .voice-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+    }
+
+    .record-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 0 0 0 rgba(239,68,68,0.4);
+    }
+
+    .record-btn.recording {
+      animation: pulse-record 1.2s infinite;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+    }
+
+    @keyframes pulse-record {
+      0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+      70% { box-shadow: 0 0 0 16px rgba(239,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    }
+
+    .record-status {
+      font-size: 13px;
+      color: var(--text2);
+      text-align: center;
+    }
+
+    /* ── PARSED ITEMS LIST ──────────────────────── */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      animation: slide-in 0.25s ease;
+    }
+
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-emoji { font-size: 18px; }
+
+    .item-info { flex: 1; }
+    .item-name { font-size: 14px; color: var(--text); font-weight: 500; }
+    .item-qty { font-size: 12px; color: var(--text2); }
+
+    .item-delete {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text3);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .item-delete:active { background: rgba(239,68,68,0.15); color: var(--error); }
+
+    .add-item-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .add-item-row input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 12px;
+      direction: rtl;
+      outline: none;
+    }
+
+    .add-item-row input:focus { border-color: var(--accent); }
+
+    /* ── BUTTONS ────────────────────────────────── */
+    .btn {
+      padding: 13px 20px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-sm {
+      padding: 9px 14px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text2);
+    }
+
+    /* ── PROGRESS / RUNNING ─────────────────────── */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .progress-title { font-size: 15px; font-weight: 600; }
+    .progress-sub { font-size: 12px; color: var(--text2); }
+
+    .progress-log {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-line {
+      font-size: 12px;
+      color: var(--text2);
+      padding: 4px 8px;
+      background: var(--surface2);
+      border-radius: 6px;
+      font-family: 'Assistant', sans-serif;
+      animation: slide-in 0.2s ease;
+    }
+
+    .log-line.success { color: var(--success); }
+    .log-line.error { color: var(--error); }
+    .log-line.info { color: var(--accent2); }
+
+    /* ── RESULTS ────────────────────────────────── */
+    .result-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .stat-label { font-size: 11px; color: var(--text2); margin-top: 3px; }
+    .stat-green .stat-number { color: var(--success); }
+    .stat-red .stat-number { color: var(--error); }
+    .stat-blue .stat-number { color: var(--accent); }
+
+    .result-items { display: flex; flex-direction: column; gap: 6px; }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+    }
+
+    .result-status {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .status-added { background: rgba(16,185,129,0.2); }
+    .status-not-found { background: rgba(239,68,68,0.2); }
+
+    .result-name { font-size: 13px; flex: 1; }
+    .result-price { font-size: 12px; color: var(--text2); }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(6,182,212,0.1));
+      border-radius: 12px;
+      border: 1px solid rgba(59,130,246,0.3);
+      margin-bottom: 12px;
+    }
+
+    .total-label { font-size: 14px; color: var(--text2); }
+    .total-amount { font-size: 20px; font-weight: 700; color: var(--accent2); }
+
+    /* ── BOTTOM BAR ─────────────────────────────── */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 12px 16px calc(var(--safe-bottom) + 12px);
+      background: linear-gradient(0deg, var(--bg) 60%, transparent);
+      z-index: 100;
+    }
+
+    /* ── EMPTY STATE ────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--text3);
+    }
+
+    .empty-state .icon { font-size: 36px; margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; }
+
+    /* ── TOAST ──────────────────────────────────── */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 70px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--text);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.25s;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── SCROLLBAR ──────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">🛒</div>
+      <div class="header-text">
+        <h1>סוכן קניות</h1>
+        <p>ויקטורי אונליין</p>
+      </div>
+    </div>
+    <div class="steps" style="margin-top:12px">
+      <div class="step" id="step1"></div>
+      <div class="step" id="step2"></div>
+      <div class="step" id="step3"></div>
+    </div>
+  </header>
+
+  <main class="main" id="main"></main>
+
+  <div class="bottom-bar" id="bottomBar"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════
+const API_BASE = window.location.origin;  // same origin (nginx proxy)
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+const state = {
+  screen: 'input',          // input | review | running | results
+  inputTab: 'text',         // text | camera | gallery | voice | file
+  rawText: '',
+  items: [],                // [{name, quantity, unit, notes}]
+  isRecording: false,
+  mediaRecorder: null,
+  audioChunks: [],
+  taskId: null,
+  pollInterval: null,
+  progressLog: [],
+  result: null,
+};
+
+// ═══════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════
+function render() {
+  updateSteps();
+  const main = document.getElementById('main');
+  const bar = document.getElementById('bottomBar');
+
+  if (state.screen === 'input') {
+    main.innerHTML = renderInputScreen();
+    bar.innerHTML = renderInputBar();
+    attachInputEvents();
+  } else if (state.screen === 'review') {
+    main.innerHTML = renderReviewScreen();
+    bar.innerHTML = renderReviewBar();
+    attachReviewEvents();
+  } else if (state.screen === 'running') {
+    main.innerHTML = renderRunningScreen();
+    bar.innerHTML = '';
+  } else if (state.screen === 'results') {
+    main.innerHTML = renderResultsScreen();
+    bar.innerHTML = renderResultsBar();
+    attachResultsEvents();
+  }
+}
+
+function updateSteps() {
+  const screens = ['input','review','running','results'];
+  const idx = screens.indexOf(state.screen);
+  ['step1','step2','step3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'step' + (i < idx ? ' done' : i === idx ? ' active' : '');
+  });
+}
+
+// ═══════════════════════════════════════════
+//  INPUT SCREEN
+// ═══════════════════════════════════════════
+function renderInputScreen() {
+  return `
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📝</div>
+      <div>
+        <div class="card-title">הזנת רשימת קניות</div>
+        <div class="card-subtitle">בחר את שיטת ההזנה המועדפת</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="input-tabs">
+        ${['text','camera','gallery','voice','file'].map(tab => `
+          <button class="input-tab ${state.inputTab === tab ? 'active' : ''}" data-tab="${tab}">
+            <span>${tabIcon(tab)}</span>
+            <span>${tabLabel(tab)}</span>
+          </button>
+        `).join('')}
+      </div>
+      ${renderInputMethod()}
+    </div>
+  </div>`;
+}
+
+function tabIcon(tab) {
+  return {text:'⌨️', camera:'📷', gallery:'🖼️', voice:'🎤', file:'📄'}[tab];
+}
+
+function tabLabel(tab) {
+  return {text:'טקסט', camera:'צילום', gallery:'גלריה', voice:'קול', file:'קובץ'}[tab];
+}
+
+function renderInputMethod() {
+  if (state.inputTab === 'text') return `
+    <textarea id="textInput" placeholder="חלב 3%&#10;לחם קמח מלא&#10;ביצים L 12 יח׳&#10;גבינה צהובה&#10;..." rows="6">${state.rawText}</textarea>`;
+
+  if (state.inputTab === 'camera') return `
+    <input type="file" id="fileInput" accept="image/*" capture="environment" />
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <div class="icon">📷</div>
+      <p>צלם את רשימת הקניות</p>
+      <small>כתב יד, פתק, לוח מקרר...</small>
+    </div>
+    <div id="previewArea"></div>`;
+
+  if (state.inputTab === 'gallery') return `
+    <input type="file" id="fileInput" accept="image/*" />
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <div class="icon">🖼️</div>
+      <p>בחר תמונה מהגלריה</p>
+      <small>JPG, PNG, HEIC</small>
+    </div>
+    <div id="previewArea"></div>`;
+
+  if (state.inputTab === 'voice') return `
+    <div class="voice-area">
+      <button class="record-btn ${state.isRecording ? 'recording' : ''}" id="recordBtn">
+        ${state.isRecording ? '⏹️' : '🎤'}
+      </button>
+      <div class="record-status" id="recordStatus">
+        ${state.isRecording ? 'מקליט... לחץ לעצור' : 'לחץ להתחיל הקלטה'}
+      </div>
+    </div>`;
+
+  if (state.inputTab === 'file') return `
+    <input type="file" id="fileInput" accept=".txt,.pdf,.xlsx,.xls,.docx" />
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <div class="icon">📄</div>
+      <p>העלה קובץ רשימת קניות</p>
+      <small>TXT, PDF, Excel, Word</small>
+    </div>
+    <div id="previewArea"></div>`;
+}
+
+function renderInputBar() {
+  return `<button class="btn btn-primary" id="parseBtn">
+    המשך לאישור הרשימה ←
+  </button>`;
+}
+
+function attachInputEvents() {
+  // Tab switching
+  document.querySelectorAll('.input-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.inputTab = btn.dataset.tab;
+      render();
+    });
+  });
+
+  // Text input
+  const ta = document.getElementById('textInput');
+  if (ta) ta.addEventListener('input', e => state.rawText = e.target.value);
+
+  // File input
+  const fi = document.getElementById('fileInput');
+  if (fi) fi.addEventListener('change', e => handleFileSelect(e.target.files[0]));
+
+  // Voice record
+  const rb = document.getElementById('recordBtn');
+  if (rb) rb.addEventListener('click', toggleRecording);
+
+  // Parse button
+  const pb = document.getElementById('parseBtn');
+  if (pb) pb.addEventListener('click', parseInput);
+
+  // Drag & drop
+  const uz = document.getElementById('uploadZone');
+  if (uz) {
+    uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('drag-over'); });
+    uz.addEventListener('dragleave', () => uz.classList.remove('drag-over'));
+    uz.addEventListener('drop', e => {
+      e.preventDefault();
+      uz.classList.remove('drag-over');
+      if (e.dataTransfer.files[0]) handleFileSelect(e.dataTransfer.files[0]);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════
+//  PARSE INPUT
+// ═══════════════════════════════════════════
+async function parseInput() {
+  const btn = document.getElementById('parseBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'מעבד...'; }
+
+  try {
+    if (state.inputTab === 'text') {
+      if (!state.rawText.trim()) { showToast('נא להזין רשימה'); return; }
+      const res = await fetch(`${API_BASE}/parse/text`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text: state.rawText})
+      });
+      const data = await res.json();
+      state.items = data.items || [];
+    }
+    // Image / file parsed in handleFileSelect
+    if (!state.items.length) { showToast('לא זוהו פריטים, נסה שוב'); return; }
+    state.screen = 'review';
+    render();
+  } catch(e) {
+    showToast('שגיאת שרת – בדוק חיבור');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'המשך לאישור הרשימה ←'; }
+  }
+}
+
+async function handleFileSelect(file) {
+  if (!file) return;
+  showToast('מנתח...');
+
+  const preview = document.getElementById('previewArea');
+  if (preview && file.type.startsWith('image/')) {
+    const url = URL.createObjectURL(file);
+    preview.innerHTML = `<img src="${url}" style="width:100%;border-radius:10px;margin-top:10px;max-height:160px;object-fit:cover" />`;
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const endpoint = (state.inputTab === 'file') ? '/parse/file' : '/parse/image';
+
+  try {
+    const res = await fetch(`${API_BASE}${endpoint}`, { method: 'POST', body: formData });
+    const data = await res.json();
+    state.items = data.items || [];
+    showToast(`זוהו ${state.items.length} פריטים ✅`);
+    if (state.items.length) {
+      setTimeout(() => { state.screen = 'review'; render(); }, 800);
+    }
+  } catch(e) {
+    showToast('שגיאה בעיבוד הקובץ');
+  }
+}
+
+// ═══════════════════════════════════════════
+//  VOICE RECORDING
+// ═══════════════════════════════════════════
+async function toggleRecording() {
+  if (!state.isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      state.mediaRecorder = new MediaRecorder(stream);
+      state.audioChunks = [];
+      state.mediaRecorder.ondataavailable = e => state.audioChunks.push(e.data);
+      state.mediaRecorder.onstop = uploadAudio;
+      state.mediaRecorder.start();
+      state.isRecording = true;
+      render();
+    } catch(e) {
+      showToast('אין גישה למיקרופון');
+    }
+  } else {
+    state.mediaRecorder.stop();
+    state.mediaRecorder.stream.getTracks().forEach(t => t.stop());
+    state.isRecording = false;
+    render();
+  }
+}
+
+async function uploadAudio() {
+  showToast('מתמלל הקלטה...');
+  const blob = new Blob(state.audioChunks, { type: 'audio/webm' });
+  const formData = new FormData();
+  formData.append('file', blob, 'recording.webm');
+  try {
+    const res = await fetch(`${API_BASE}/parse/audio`, { method: 'POST', body: formData });
+    const data = await res.json();
+    state.items = data.items || [];
+    if (data.transcript) state.rawText = data.transcript;
+    showToast(`זוהו ${state.items.length} פריטים ✅`);
+    if (state.items.length) setTimeout(() => { state.screen = 'review'; render(); }, 800);
+  } catch(e) {
+    showToast('שגיאה בתמלול');
+  }
+}
+
+// ═══════════════════════════════════════════
+//  REVIEW SCREEN
+// ═══════════════════════════════════════════
+function itemEmoji(name) {
+  const map = {
+    'חלב':'🥛','גבינה':'🧀','ביצ':'🥚','לחם':'🍞','עוף':'🍗','בשר':'🥩','דג':'🐟',
+    'תפוח':'🍎','בננה':'🍌','עגבני':'🍅','מלפפ':'🥒','גזר':'🥕','תפוח אדמה':'🥔',
+    'שמן':'🫙','קמח':'🌾','סוכר':'🍬','מלח':'🧂','פסטה':'🍝','אורז':'🍚',
+    'קפה':'☕','תה':'🍵','מיץ':'🧃','מים':'💧','בירה':'🍺',
+    'שמפו':'🧴','סבון':'🧼','נייר':'🧻','ניקוי':'🧹',
+  };
+  for (const [k, v] of Object.entries(map)) {
+    if (name.includes(k)) return v;
+  }
+  return '🛒';
+}
+
+function renderReviewScreen() {
+  return `
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">✏️</div>
+      <div>
+        <div class="card-title">אישור הרשימה (${state.items.length} פריטים)</div>
+        <div class="card-subtitle">ניתן לערוך, להוסיף או למחוק</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="items-list" id="itemsList">
+        ${state.items.map((item, i) => `
+          <div class="item-row" data-i="${i}">
+            <span class="item-emoji">${itemEmoji(item.name)}</span>
+            <div class="item-info">
+              <div class="item-name">${item.name}</div>
+              <div class="item-qty">${item.quantity} ${item.unit || 'יח׳'}${item.notes ? ' · ' + item.notes : ''}</div>
+            </div>
+            <button class="item-delete" data-i="${i}">✕</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="add-item-row" style="margin-top:10px">
+        <input type="text" id="newItemInput" placeholder="הוסף פריט..." />
+        <button class="btn btn-sm btn-outline" id="addItemBtn">+ הוסף</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderReviewBar() {
+  return `
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-sm btn-outline" id="backBtn" style="width:80px">← חזור</button>
+    <button class="btn btn-primary" id="startShopBtn">
+      🤖 התחל קניות אוטומטית
+    </button>
+  </div>`;
+}
+
+function attachReviewEvents() {
+  document.querySelectorAll('.item-delete').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.items.splice(parseInt(btn.dataset.i), 1);
+      render();
+    });
+  });
+
+  document.getElementById('addItemBtn')?.addEventListener('click', () => {
+    const input = document.getElementById('newItemInput');
+    if (input?.value.trim()) {
+      state.items.push({ name: input.value.trim(), quantity: 1, unit: 'יח׳', notes: '' });
+      render();
+    }
+  });
+
+  document.getElementById('newItemInput')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('addItemBtn')?.click();
+  });
+
+  document.getElementById('backBtn')?.addEventListener('click', () => {
+    state.screen = 'input'; render();
+  });
+
+  document.getElementById('startShopBtn')?.addEventListener('click', startShopping);
+}
+
+// ═══════════════════════════════════════════
+//  RUNNING SCREEN
+// ═══════════════════════════════════════════
+function renderRunningScreen() {
+  return `
+  <div class="progress-card">
+    <div class="progress-header">
+      <div class="spinner"></div>
+      <div>
+        <div class="progress-title">הסוכן עובד...</div>
+        <div class="progress-sub">אוסף מוצרים בויקטורי אוטומטית</div>
+      </div>
+    </div>
+    <div class="progress-log" id="progressLog">
+      ${state.progressLog.map(l => `<div class="log-line ${logClass(l)}">${l}</div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function logClass(line) {
+  if (line.includes('✅')) return 'success';
+  if (line.includes('❌') || line.includes('שגיאה')) return 'error';
+  if (line.includes('🔍') || line.includes('🛒') || line.includes('🎉')) return 'info';
+  return '';
+}
+
+async function startShopping() {
+  state.screen = 'running';
+  state.progressLog = ['🚀 מתחיל תהליך קניות...'];
+  render();
+
+  try {
+    const res = await fetch(`${API_BASE}/shop/start`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ items: state.items })
+    });
+    const data = await res.json();
+    state.taskId = data.task_id;
+    state.pollInterval = setInterval(pollStatus, 1500);
+  } catch(e) {
+    state.progressLog.push('❌ שגיאת חיבור לשרת');
+    render();
+  }
+}
+
+async function pollStatus() {
+  if (!state.taskId) return;
+  try {
+    const res = await fetch(`${API_BASE}/shop/status/${state.taskId}`);
+    const data = await res.json();
+
+    state.progressLog = data.progress || [];
+    document.getElementById('progressLog') && (
+      document.getElementById('progressLog').innerHTML =
+        state.progressLog.map(l => `<div class="log-line ${logClass(l)}">${l}</div>`).join('')
+    );
+
+    // scroll to bottom
+    const log = document.getElementById('progressLog');
+    if (log) log.scrollTop = log.scrollHeight;
+
+    if (data.status === 'done' || data.status === 'error') {
+      clearInterval(state.pollInterval);
+      state.result = data.result;
+      state.screen = 'results';
+      render();
+    }
+  } catch(e) {
+    console.error('Poll error:', e);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  RESULTS SCREEN
+// ═══════════════════════════════════════════
+function renderResultsScreen() {
+  const r = state.result;
+  if (!r || r.error) {
+    return `<div class="card"><div class="card-body">
+      <div class="empty-state"><div class="icon">😕</div><p>${r?.error || 'שגיאה לא ידועה'}</p></div>
+    </div></div>`;
+  }
+  const s = r.summary;
+  return `
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🎉</div>
+      <div>
+        <div class="card-title">הקניות הושלמו!</div>
+        <div class="card-subtitle">העגלה מוכנה לתשלום</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="result-summary">
+        <div class="stat-box stat-green">
+          <div class="stat-number">${s.added}</div>
+          <div class="stat-label">נוספו</div>
+        </div>
+        <div class="stat-box stat-red">
+          <div class="stat-number">${s.not_found + s.errors}</div>
+          <div class="stat-label">לא נמצאו</div>
+        </div>
+        <div class="stat-box stat-blue">
+          <div class="stat-number">${s.total_items}</div>
+          <div class="stat-label">סה"כ פריטים</div>
+        </div>
+      </div>
+
+      ${s.cart_total !== 'לא זמין' ? `
+      <div class="total-row">
+        <span class="total-label">סה"כ משוער</span>
+        <span class="total-amount">${s.cart_total}</span>
+      </div>` : ''}
+
+      <div class="result-items">
+        ${(r.added || []).map(item => `
+          <div class="result-item">
+            <div class="result-status status-added">✓</div>
+            <span class="result-name">${itemEmoji(item.found_name || item.name)} ${item.found_name || item.name}</span>
+            <span class="result-price">${item.price || ''}</span>
+          </div>
+        `).join('')}
+        ${(r.not_found || []).map(item => `
+          <div class="result-item">
+            <div class="result-status status-not-found">✕</div>
+            <span class="result-name" style="color:var(--text2)">${item.name}</span>
+            <span class="result-price" style="color:var(--error)">לא נמצא</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderResultsBar() {
+  const cartUrl = state.result?.summary?.cart_url;
+  return `
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-sm btn-outline" id="resetBtn" style="width:80px">🔄 חדש</button>
+    ${cartUrl ? `<a class="btn btn-primary" href="${cartUrl}" target="_blank" style="text-decoration:none">
+      💳 עבור לתשלום בויקטורי
+    </a>` : ''}
+  </div>`;
+}
+
+function attachResultsEvents() {
+  document.getElementById('resetBtn')?.addEventListener('click', () => {
+    state.screen = 'input';
+    state.items = [];
+    state.rawText = '';
+    state.result = null;
+    state.progressLog = [];
+    render();
+  });
+}
+
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════
+//  SERVICE WORKER REGISTRATION
+// ═══════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+// ═══════════════════════════════════════════
+//  SHARE TARGET (PWA)
+// ═══════════════════════════════════════════
+window.addEventListener('load', () => {
+  const params = new URLSearchParams(location.search);
+  const shared = params.get('shared_text');
+  if (shared) {
+    state.rawText = shared;
+    state.inputTab = 'text';
+  }
+  render();
+});
+</script>
+</body>
+</html>
