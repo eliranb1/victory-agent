@@ -2,9 +2,8 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# התקנת תלויות בסיסיות בלבד ללא עדכון מערכת מלא
+# התקנת רק מה שחובה להרצת דפדפן, ללא פונטים ועדכוני מערכת כבדים
 RUN apt-get update && apt-get install -y \
-    wget \
     libnss3 \
     libatk1.0-0 \
     libatk-bridge2.0-0 \
@@ -23,10 +22,10 @@ RUN apt-get update && apt-get install -y \
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# התקנת הדפדפן ללא הורדת תלויות מערכת נוספות (כבר התקנו אותן)
+# התקנת כרום ללא תלויות נוספות כדי לחסוך זיכרון בבנייה
 RUN playwright install chromium
 
-# העתקת הקוד
+# העתקת הקוד מתיקיית ה-backend
 COPY backend/ .
 
 EXPOSE 8080
