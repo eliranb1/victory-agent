@@ -2,24 +2,32 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# הגדרות למניעת תקיעה בשלב העדכון
-RUN echo 'Acquire::Retries "3";' > /etc/apt/apt.conf.d/80-retries
-
-# עדכון חבילות עם התעלמות משגיאות זמניות והתקנת תלויות
-RUN apt-get update --fix-missing && apt-get install -y \
-    wget curl gnupg \
-    libnss3 libatk1.0-0 libatk-bridge2.0-0 \
-    libcups2 libdrm2 libxkbcommon0 libxcomposite1 \
-    libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2 \
-    fonts-liberation fonts-noto fonts-noto-cjk \
+# התקנת תלויות בסיסיות בלבד ללא עדכון מערכת מלא
+RUN apt-get update && apt-get install -y \
+    wget \
+    libnss3 \
+    libatk1.0-0 \
+    libatk-bridge2.0-0 \
+    libcups2 \
+    libdrm2 \
+    libxkbcommon0 \
+    libxcomposite1 \
+    libxdamage1 \
+    libxfixes3 \
+    libxrandr2 \
+    libgbm1 \
+    libasound2 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+# העתקת דרישות והתקנה
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-RUN playwright install chromium --with-deps
 
-COPY . .
+# התקנת הדפדפן ללא הורדת תלויות מערכת נוספות (כבר התקנו אותן)
+RUN playwright install chromium
 
-# שינוי הפורט ל-8080 כפי שהגדרנו ב-Railway
+# העתקת הקוד
+COPY backend/ .
+
 EXPOSE 8080
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
