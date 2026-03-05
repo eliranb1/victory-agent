@@ -2,8 +2,11 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# תלויות מערכת ל-Playwright ו-PyMuPDF
-RUN apt-get update && apt-get install -y \
+# הגדרות למניעת תקיעה בשלב העדכון
+RUN echo 'Acquire::Retries "3";' > /etc/apt/apt.conf.d/80-retries
+
+# עדכון חבילות עם התעלמות משגיאות זמניות והתקנת תלויות
+RUN apt-get update --fix-missing && apt-get install -y \
     wget curl gnupg \
     libnss3 libatk1.0-0 libatk-bridge2.0-0 \
     libcups2 libdrm2 libxkbcommon0 libxcomposite1 \
@@ -17,5 +20,6 @@ RUN playwright install chromium --with-deps
 
 COPY . .
 
-EXPOSE 8000
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# שינוי הפורט ל-8080 כפי שהגדרנו ב-Railway
+EXPOSE 8080
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
